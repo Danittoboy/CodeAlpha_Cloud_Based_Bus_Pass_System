@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud-Based Bus Pass System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Cloud-Based Bus Pass System</h1>
+        <p>Apply for and manage your bus pass easily</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Welcome to the Bus Pass Application</h2>
+        <p>Complete the form below to apply for your bus pass.</p>
+
+        {% if success_message %}
+            <p style="color: green; font-weight: bold;">
+                {{ success_message }}
+            </p>
+        {% endif %}
+
+        {% if error_message %}
+            <p style="color: red; font-weight: bold;">
+                {{ error_message }}
+            </p>
+        {% endif %}
+
+        <form action="/apply" method="POST">
+
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name"
+                   placeholder="Enter your full name" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="Enter your email" required>
+
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone"
+                   placeholder="Enter your phone number" required>
+
+            <label for="route">Bus Route</label>
+            <input type="text" id="route" name="route"
+                   placeholder="Enter your bus route" required>
+
+            <label for="duration">Pass Duration</label>
+            <select id="duration" name="duration" required>
+                <option value="">Select duration</option>
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="Monthly">Monthly</option>
+            </select>
+
+            <button type="submit">Apply for Bus Pass</button>
+
+        </form>
+
+        <p style="text-align: center; margin-top: 25px;">
+            <a href="{{ url_for('admin') }}">Admin Dashboard</a>
+        </p>
+
+    </div>
+
+    <footer>
+        <p>Cloud-Based Bus Pass System | CodeAlpha Internship Project</p>
+    </footer>
+
+</body>
+</html>
