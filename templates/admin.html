@@ -1,17 +1,457 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Bus Pass Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 23px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #2563eb;
+            padding: 10px 18px;
+            border-radius: 6px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .stat-card h3 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .blue { color: #2563eb; }
+        .orange { color: #d97706; }
+        .green { color: #16a34a; }
+        .red { color: #dc2626; }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .Pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .Approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .Rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        button {
+            border: none;
+            padding: 9px 12px;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .approve {
+            background: #16a34a;
+        }
+
+        .reject {
+            background: #dc2626;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .login-box {
+            background: white;
+            max-width: 420px;
+            margin: 80px auto;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .login-box h2 {
+            margin-bottom: 20px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 13px;
+            margin: 15px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            font-size: 15px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
+
 <body>
+
+<header>
     <h1>Bus Pass Admin Dashboard</h1>
 
-    <h2>Welcome, Administrator</h2>
+    {% if logged_in %}
+        <a href="{{ url_for('admin_logout') }}">Logout</a>
+    {% else %}
+        <a href="{{ url_for('home') }}">Home</a>
+    {% endif %}
+</header>
 
-    <p>Manage bus pass applications here.</p>
+<div class="container">
 
-    <a href="/">Back to Home</a>
+    <!-- Flash messages -->
+    {% for category, message in messages %}
+        <div class="message {{ category }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% if logged_in %}
+
+        <div class="welcome">
+            <h2>Welcome, Administrator!</h2>
+            <p>Manage student bus pass applications below.</p>
+        </div>
+
+        <!-- Calculate application statistics -->
+        {% set stats = namespace(total=0, pending=0, approved=0, rejected=0) %}
+
+        {% for application in applications %}
+            {% set stats.total = stats.total + 1 %}
+
+            {% if application.status == 'Pending' %}
+                {% set stats.pending = stats.pending + 1 %}
+            {% elif application.status == 'Approved' %}
+                {% set stats.approved = stats.approved + 1 %}
+            {% elif application.status == 'Rejected' %}
+                {% set stats.rejected = stats.rejected + 1 %}
+            {% endif %}
+        {% endfor %}
+
+        <!-- Dashboard statistics -->
+        <div class="stats">
+
+            <div class="stat-card">
+                <h3 class="blue">{{ stats.total }}</h3>
+                <p>Total Applications</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 class="orange">{{ stats.pending }}</h3>
+                <p>Pending Applications</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 class="green">{{ stats.approved }}</h3>
+                <p>Approved Applications</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 class="red">{{ stats.rejected }}</h3>
+                <p>Rejected Applications</p>
+            </div>
+
+        </div>
+
+        <!-- Applications table -->
+        <div class="panel">
+
+            <h2>Bus Pass Applications</h2>
+
+            {% if applications %}
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Route</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th>Date Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for application in applications %}
+
+                                <tr>
+                                    <td>{{ application.id }}</td>
+
+                                    <td>{{ application.name }}</td>
+
+                                    <td>{{ application.email }}</td>
+
+                                    <td>{{ application.phone }}</td>
+
+                                    <td>{{ application.route }}</td>
+
+                                    <td>{{ application.duration }}</td>
+
+                                    <td>
+                                        <span class="status {{ application.status }}">
+                                            {{ application.status }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ application.submitted_at }}</td>
+
+                                    <td>
+
+                                        {% if application.status == 'Pending' %}
+
+                                            <form method="POST"
+                                                  action="{{ url_for('update_application', application_id=application.id) }}"
+                                                  style="display:inline;">
+
+                                                <input type="hidden"
+                                                       name="status"
+                                                       value="Approved">
+
+                                                <button type="submit"
+                                                        class="approve">
+                                                    Approve
+                                                </button>
+
+                                            </form>
+
+                                            <form method="POST"
+                                                  action="{{ url_for('update_application', application_id=application.id) }}"
+                                                  style="display:inline;">
+
+                                                <input type="hidden"
+                                                       name="status"
+                                                       value="Rejected">
+
+                                                <button type="submit"
+                                                        class="reject">
+                                                    Reject
+                                                </button>
+
+                                            </form>
+
+                                        {% else %}
+
+                                            <span>Action completed</span>
+
+                                        {% endif %}
+
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty">
+                    <h3>No Applications Yet</h3>
+                    <p>Student applications will appear here when submitted.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <!-- Admin login -->
+        <div class="login-box">
+
+            <h2>Administrator Login</h2>
+
+            <p>Please enter your admin password to continue.</p>
+
+            <form method="POST" action="{{ url_for('admin_login') }}">
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter Admin Password"
+                    required
+                >
+
+                <button type="submit">
+                    Login to Dashboard
+                </button>
+
+            </form>
+
+            <a href="{{ url_for('home') }}" class="back-link">
+                Back to Home
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<footer>
+    Bus Pass Management System &copy; 2026
+</footer>
+
 </body>
 </html>
